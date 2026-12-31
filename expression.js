@@ -68,6 +68,7 @@ Audio.WaveformAudio = class extends Expression.Literal {
 		switch (name) {
 			case "Value":  this.dataURL  = value; return;
 			case "Format": this.mimeType = value; return;
+			case "Description": this.description = value ?? ""; return;
 		}
 		super.set(name, value);
 	}
@@ -76,22 +77,29 @@ Audio.WaveformAudio = class extends Expression.Literal {
 		switch (name) {
 			case "Value": return this.dataURL;
 			case "Format":  return this.mimeType;
+			case "Description": return this.description ?? "";
 		}
 		return super.get(name);
 	}
 	
 	getSerializationNames() {
-		return [ "Value", "Format" ];
+		return [ "Value", "Format", "Description" ];
 	}
 	
 	async getSerializationStrings() {
 		return [
 			this.dataURL.replace(/^data:[^;]+;base64,/, ""),
-			this.mimeType
+			this.mimeType,
+			this.description ?? ""
 		];
 	}
 	
+	// "Description" (a text description of the clip, e.g. the delivery and the
+	// words of a generated speech) was added later (2026-12): files written
+	// before it arrive with null, meaning no description. "Value" and
+	// "Format" always exist.
 	setSerializationStrings(strings, promises) {
+		this.description = strings[2] ?? "";
 		this.mimeType = strings[1];
 		this.dataURL  = "data:" + strings[1] + ";base64," + strings[0];
 	}
